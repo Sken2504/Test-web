@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị - ElectroShop Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .sidebar-section {
+            padding: 20px 0;
+        }
+
+        .section-title {
+            padding: 10px 25px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #8892a6;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-menu {
+            padding: 5px 0;
+        }
+
+        .menu-item {
+            padding: 12px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            position: relative;
+            color: #b8c5d6;
+            font-size: 14px;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 107, 0, 0.1);
+            color: #ffffff;
+        }
+
+        .menu-item.active {
+            background: rgba(255, 107, 0, 0.15);
+            color: #ffffff;
+        }
+
+        .menu-item.active::before {
+            transform: scaleY(1);
+        }
+
+        .menu-icon {
+            font-size: 18px;
+            width: 25px;
+            text-align: center;
+        }
+
+        .menu-badge {
+            margin-left: auto;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .badge-new {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            color: white;
+        }
+
+        .badge-hot {
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            color: white;
+        }
+
+        /* Top Header */
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            width: calc(100% - 250px);
+            transition: margin-left 0.3s;
+        }
+
+        .top-navbar {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 16px;
+        }
+
+        .search-input {
+            padding: 10px 15px 10px 45px;
+            border: 2px solid #e8ecef;
+            border-radius: 25px;
+            width: 300px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #ff6b00;
+            box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+            width: 350px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .nav-icon:hover {
+            background: #f5f7fa;
+            transform: scale(1.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            color: white;
+            border-radius: 50%;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid white;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+
+        .user-profile:hover {
+            background: #f5f7fa;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* Main Content Area */
+        .content-area {
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            animation: fadeInDown 0.5s;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb-item {
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .breadcrumb-item:hover {
+            color: #ff6b00;
+        }
+
+        .breadcrumb-item.active {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #8892a6;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            animation: fadeIn 0.5s;
+            transition: transform 0.3s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 8px 15px;
+            border: 2px solid #e8ecef;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            border-color: #ff6b00;
+            color: #ff6b00;
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            color: white;
+            border-color: #ff6b00;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+            background: linear-gradient(180deg, rgba(255, 107, 0, 0.05) 0%, transparent 100%);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .chart-area {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .chart-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80%;
+        }
+
+        .chart-line svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-point {
+            animation: pointPulse 2s infinite;
+        }
+
+        @keyframes pointPulse {
+            0%, 100% { r: 6; }
+            50% { r: 8; }
+        }
+
+        /* Stats Cards Right Side */
+        .stats-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stat-card-mini {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+            animation: slideInRight 0.5s;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .stat-card-mini:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .stat-card-mini::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            opacity: 0.1;
+            transform: translate(30%, -30%);
+        }
+
+        .stat-card-mini.blue::before {
+            background: #0099ff;
+        }
+
+        .stat-card-mini.green::before {
+            background: #00d4aa;
+        }
+
+        .stat-card-mini.orange::before {
+            background: #ff9800;
+        }
+
+        .stat-header-mini {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #8892a6;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stat-value-large {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1a1a2e;
+            transition: transform 0.3s;
+        }
+
+        .stat-card-mini:hover .stat-value-large {
+            transform: scale(1.1);
+        }
+
+        .stat-date {
+            font-size: 12px;
+            color: #b8c5d6;
+            margin-top: 5px;
+        }
+
+        .stat-icon-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: transform 0.3s;
+        }
+
+        .stat-card-mini:hover .stat-icon-circle {
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .stat-icon-circle.blue {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            box-shadow: 0 4px 15px rgba(0, 153, 255, 0.3);
+        }
+
+        .stat-icon-circle.green {
+            background: linear-gradient(135deg, #00f2c3 0%, #00d4aa 100%);
+            box-shadow: 0 4px 15px rgba(0, 212, 170, 0.3);
+        }
+
+        .stat-icon-circle.orange {
+            background: linear-gradient(135deg, #ffa726 0%, #ff9800 100%);
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        /* Bottom Stats Grid */
+        .stats-grid-bottom {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .stat-card-full {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            animation: fadeInUp 0.5s;
+            cursor: pointer;
+        }
+
+        .stat-card-full:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-icon-large {
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+            transition: transform 0.3s;
+        }
+
+        .stat-card-full:hover .stat-icon-large {
+            transform: rotate(360deg);
+        }
+
+        .stat-icon-large.gradient-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-icon-large.gradient-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        .stat-icon-large.gradient-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .stat-icon-large.gradient-4 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            box-shadow: 0 4px 15px rgba(67, 233, 123, 0.3);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-title-full {
+            font-size: 14px;
+            color: #8892a6;
+            margin-bottom: 8px;
+        }
+
+        .stat-value-full {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin-bottom: 5px;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-change.positive {
+            color: #00d4aa;
+        }
+
+        .stat-change.negative {
+            color: #ff5252;
+        }
+
+        .section-content {
+            display: none;
+        }
+
+        .section-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        /* Table Styles */
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-top: 25px;
+            animation: fadeIn 0.5s;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: #f8f9fb;
+        }
+
+        .data-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #1a1a2e;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .data-table tbody tr {
+            transition: all 0.3s;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8f9fb;
+            transform: scale(1.01);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .status-badge:hover {
+            transform: scale(1.1);
+        }
+
+        .status-badge.success {
+            background: #e8f5e9;
+            color: #4CAF50;
+        }
+
+        .status-badge.warning {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .status-badge.info {
+            background: #e3f2fd;
+            color: #2196F3;
+        }
+
+        .btn-action {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin-right: 5px;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            color: white;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-action:active {
+            transform: translateY(0);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            animation: slideInDown 0.3s;
+        }
+
+        @keyframes slideInDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a1a2e;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .btn-close:hover {
+            color: #ff6b00;
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e8ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #ff6b00;
+            box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+        }
+
+        .btn-primary {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 3000;
+            display: none;
+            animation: slideInRight 0.3s;
+        }
+
+        .toast.show {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.success {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ff5252;
+        }
+
+        /* Loading Spinner */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            z-index: 4000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff6b00;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .search-input {
+                width: 150px;
+            }
+
+            .search-input:focus {
+                width: 200px;
+            }
+
+            .stats-grid-bottom {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">E</div>
+                <div class="logo-text">ElectroShop</div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="section-title"></div>
+                <nav class="sidebar-menu">
+                    <div class="menu-item active" onclick="showSection('dashboard')">
+                        <span class="menu-icon">■</span>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('products')">
+                        <span class="menu-icon">▣</span>
+                        <span>Sản phẩm</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('orders')">
+                        <span class="menu-icon">≡</span>
+                        <span>Đơn hàng</span>
+                        <span class="menu-badge badge-hot" id="orderBadge">12</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('customers')">
+                        <span class="menu-icon">♦</span>
+                        <span>Khách hàng</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('categories')">
+                        <span class="menu-icon">▦</span>
+                        <span>Danh mục</span>
+                    </div>
+                    <div class="menu-item" onclick="showSection('settings')">
+                        <span class="menu-icon">⊙</span>
+                        <span>Cài đặt</span>
+                    </div>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-left">
+                    <div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+                    <div class="search-box">
+                        <span class="search-icon">⊙</span>
+                        <input type="text" class="search-input" placeholder="Tìm kiếm..." id="searchInput">
+                    </div>
+                </div>
+                
+                <div class="navbar-right">
+                    <div class="nav-icon" onclick="showNotifications()">
+                        ◉
+                        <span class="notification-badge" id="notifBadge">5</span>
+                    </div>
+                    <div class="nav-icon" onclick="showMessages()">
+                        ▣
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div class="user-profile" onclick="toggleUserMenu()">
+                        <div class="user-avatar">JD</div>
+                        <div class="user-info">
+                            <div class="user-name">John Doe</div>
+                            <div class="user-role">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <div class="section-content active" id="dashboard">
+                    <div class="page-header">
+                        <div class="breadcrumb">
+                            <span class="breadcrumb-item" onclick="showSection('dashboard')">»</span>
+                            <span class="breadcrumb-item">/</span>
+                            <span class="breadcrumb-item active">Dashboard</span>
+                        </div>
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Chào mừng trở lại! Đây là tổng quan hệ thống của bạn</p>
+                    </div>
+
+                    <!-- Dashboard Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Chart Card -->
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Deals Analytics</h3>
+                                <div class="chart-controls">
+                                    <button class="control-btn" onclick="changeChart('daily')">Daily</button>
+                                    <button class="control-btn active" onclick="changeChart('weekly')">Weekly</button>
+                                    <button class="control-btn" onclick="changeChart('monthly')">Monthly</button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <svg class="chart-line" viewBox="0 0 800 250" preserveAspectRatio="none" id="mainChart">
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#ff6b00;stop-opacity:0.3" />
+                                            <stop offset="100%" style="stop-color:#ff6b00;stop-opacity:0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M 0 200 L 100 180 L 200 150 L 300 160 L 400 140 L 500 120 L 600 110 L 700 90 L 800 100 L 800 250 L 0 250 Z" 
+                                          fill="url(#gradient)" stroke="none"/>
+                                    <path d="M 0 200 L 100 180 L 200 150 L 300 160 L 400 140 L 500 120 L 600 110 L 700 90 L 800 100" 
+                                          fill="none" stroke="#ff6b00" stroke-width="3"/>
+                                    <circle cx="300" cy="160" r="6" fill="white" stroke="#ff6b00" stroke-width="3" class="chart-point"/>
+                                    <circle cx="600" cy="110" r="6" fill="white" stroke="#ff6b00" stroke-width="3" class="chart-point"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                      
+                        <div class="stats-sidebar">
+                            <div class="stat-card-mini blue" onclick="animateValue('impValue', 1563, 2000, 1000)">
+                                <div class="stat-header-mini">
+                                    <div>
+                                        <div class="stat-label">Impressions</div>
+                                        <div class="stat-value-large" id="impValue">1,563</div>
+                                        <div class="stat-date">May 23 - June 01 (2017)</div>
+                                    </div>
+                                    <div class="stat-icon-circle blue">◎</div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card-mini green" onclick="animateValue('goalValue', 30564, 35000, 1000)">
+                                <div class="stat-header-mini">
+                                    <div>
+                                        <div class="stat-label">Goal</div>
+                                        <div class="stat-value-large" id="goalValue">30,564</div>
+                                        <div class="stat-date">May 23 - June 01 (2017)</div>
+                                    </div>
+                                    <div class="stat-icon-circle green">$</div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card-mini orange" onclick="animateValue('impactValue', 42.6, 50.0, 1000)">
+                                <div class="stat-header-mini">
+                                    <div>
+                                        <div class="stat-label">Impact</div>
+                                        <div class="stat-value-large" id="impactValue">42.6%</div>
+                                        <div class="stat-date">May 23 - June 01 (2017)</div>
+                                    </div>
+                                    <div class="stat-icon-circle orange">▲</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                   
+                    <div class="stats-grid-bottom">
+                        <div class="stat-card-full" onclick="showSection('orders')">
+                            <div class="stat-icon-large gradient-1">$</div>
+                            <div class="stat-content">
+                                <div class="stat-title-full">Tổng doanh thu</div>
+                                <div class="stat-value-full">2.5 tỷ</div>
+                                <div class="stat-change positive">↑ 12.5% so với tháng trước</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-full" onclick="showSection('orders')">
+                            <div class="stat-icon-large gradient-2">▣</div>
+                            <div class="stat-content">
+                                <div class="stat-title-full">Đơn hàng</div>
+                                <div class="stat-value-full">1,234</div>
+                                <div class="stat-change positive">↑ 8.2% so với tháng trước</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-full" onclick="showSection('products')">
+                            <div class="stat-icon-large gradient-3">◘</div>
+                            <div class="stat-content">
+                                <div class="stat-title-full">Sản phẩm</div>
+                                <div class="stat-value-full">156</div>
+                                <div class="stat-change positive">↑ 15 sản phẩm mới</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-full" onclick="showSection('customers')">
+                            <div class="stat-icon-large gradient-4">♦</div>
+                            <div class="stat-content">
+                                <div class="stat-title-full">Khách hàng</div>
+                                <div class="stat-value-full">3,567</div>
+                                <div class="stat-change positive">↑ 23.1% so với tháng trước</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="table-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Đơn hàng gần đây</h3>
+                            <button class="btn-action btn-view" onclick="showSection('orders')">Xem tất cả</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Khách hàng</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentOrdersTable">
+                                <tr>
+                                    <td><strong>#DH001</strong></td>
+                                    <td>Nguyễn Văn A</td>
+                                    <td>iPhone 15 Pro Max 256GB</td>
+                                    <td><strong>32,990,000₫</strong></td>
+                                    <td><span class="status-badge warning">Chờ xử lý</span></td>
+                                    <td>16/11/2025</td>
+                                    <td><button class="btn-action btn-view" onclick="viewOrder(1)">Xem</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#DH002</strong></td>
+                                    <td>Trần Thị B</td>
+                                    <td>MacBook Air M2 256GB</td>
+                                    <td><strong>29,990,000₫</strong></td>
+                                    <td><span class="status-badge success">Hoàn thành</span></td>
+                                    <td>15/11/2025</td>
+                                    <td><button class="btn-action btn-view" onclick="viewOrder(2)">Xem</button></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#DH003</strong></td>
+                                    <td>Lê Văn C</td>
+                                    <td>Galaxy S24 Ultra 512GB</td>
+                                    <td><strong>29,990,000₫</strong></td>
+                                    <td><span class="status-badge info">Đang giao</span></td>
+                                    <td>14/11/2025</td>
+                                    <td><button class="btn-action btn-view" onclick="viewOrder(3)">Xem</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                
+                <div class="section-content" id="products">
+                    <div class="page-header">
+                        <div class="breadcrumb">
+                            <span class="breadcrumb-item" onclick="showSection('dashboard')">»</span>
+                            <span class="breadcrumb-item">/</span>
+                            <span class="breadcrumb-item active">Sản phẩm</span>
+                        </div>
+                        <h1 class="page-title">Quản lý sản phẩm</h1>
+                        <p class="page-subtitle">Quản lý toàn bộ sản phẩm trong cửa hàng</p>
+                    </div>
+
+                    <div style="text-align: right; margin-bottom: 20px;">
+                        <button class="btn-primary" style="width: auto;" onclick="openModal('addProduct')">+ Thêm sản phẩm mới</button>
+                    </div>
+
+                    <div class="table-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Danh mục</th>
+                                    <th>Giá</th>
+                                    <th>Tồn kho</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTable">
+                                <tr>
+                                    <td><strong>#SP001</strong></td>
+                                    <td>iPhone 15 Pro Max 256GB</td>
+                                    <td>Điện thoại</td>
+                                    <td><strong>32,990,000₫</strong></td>
+                                    <td>25</td>
+                                    <td><span class="status-badge success">Còn hàng</span></td>
+                                    <td>
+                                        <button class="btn-action btn-edit" onclick="editProduct(1)">Sửa</button>
+                                        <button class="btn-action btn-delete" onclick="deleteProduct(1)">Xóa</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#SP002</strong></td>
+                                    <td>MacBook Air M2 256GB</td>
+                                    <td>Laptop</td>
+                                    <td><strong>29,990,000₫</strong></td>
+                                    <td>15</td>
+                                    <td><span class="status-badge success">Còn hàng</span></td>
+                                    <td>
+                                        <button class="btn-action btn-edit" onclick="editProduct(2)">Sửa</button>
+                                        <button class="btn-action btn-delete" onclick="deleteProduct(2)">Xóa</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                
+                <div class="section-content" id="orders">
+                    <div class="page-header">
+                        <div class="breadcrumb">
+                            <span class="breadcrumb-item" onclick="showSection('dashboard')">»</span>
+                            <span class="breadcrumb-item">/</span>
+                            <span class="breadcrumb-item active">Đơn hàng</span>
+                        </div>
+                        <h1 class="page-title">Quản lý đơn hàng</h1>
+                        <p class="page-subtitle">Theo dõi và xử lý đơn hàng</p>
+                    </div>
+
+                    <div class="table-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Khách hàng</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>#DH001</strong></td>
+                                    <td>Nguyễn Văn A<br><small>0901234567</small></td>
+                                    <td>iPhone 15 Pro Max 256GB</td>
+                                    <td><strong>32,990,000₫</strong></td>
+                                    <td><span class="status-badge warning">Chờ xử lý</span></td>
+                                    <td>16/11/2025</td>
+                                    <td>
+                                        <button class="btn-action btn-edit" onclick="processOrder(1)">Xử lý</button>
+                                        <button class="btn-action btn-view" onclick="viewOrder(1)">Xem</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#DH002</strong></td>
+                                    <td>Trần Thị B<br><small>0987654321</small></td>
+                                    <td>MacBook Air M2 256GB</td>
+                                    <td><strong>29,990,000₫</strong></td>
+                                    <td><span class="status-badge success">Hoàn thành</span></td>
+                                    <td>15/11/2025</td>
+                                    <td>
+                                        <button class="btn-action btn-view" onclick="viewOrder(2)">Xem</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                
+                <div class="section-content" id="customers">
+                    <div class="page-header">
+                        <div class="breadcrumb">
+                            <span class="breadcrumb-item" onclick="showSection('dashboard')">»</span>
+                            <span class="breadcrumb-item">/</span>
+                            <span class="breadcrumb-item active">Khách hàng</span>
+                        </div>
+                        <h1 class="page-title">Quản lý khách hàng</h1>
+                        <p class="page-subtitle">Danh sách khách hàng và thông tin</p>
+                    </div>
+
+                    <div class="table-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Họ tên</th>
+                                    <th>Email</th>
+                                    <th>Số điện thoại</th>
+                                    <th>Tổng đơn</th>
+                                    <th>Tổng chi tiêu</th>
+                                    <th>Ngày đăng ký</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>#KH001</strong></td>
+                                    <td>Nguyễn Văn A</td>
+                                    <td>nguyenvana@email.com</td>
+                                    <td>0901234567</td>
+                                    <td>5</td>
+                                    <td><strong>150,000,000₫</strong></td>
+                                    <td>01/01/2025</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#KH002</strong></td>
+                                    <td>Trần Thị B</td>
+                                    <td>tranthib@email.com</td>
+                                    <td>0987654321</td>
+                                    <td>3</td>
+                                    <td><strong>85,000,000₫</strong></td>
+                                    <td>15/01/2025</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                
+                <div class="section-content" id="categories">
+                    <div class="page-header">
+                        <div class="breadcrumb">
+                            <span class="breadcrumb-item" onclick="showSection('dashboard')">»</span>
+                            <span class="breadcrumb-item">/</span>
+                            <span class="breadcrumb-item active">Danh mục</span>
+                        </div>
+                        <h1 class="page-title">Quản lý danh mục</h1>
+                        <p class="page-subtitle">Quản lý các danh mục sản phẩm</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px; text-align: right;">
+                        <button class="btn-primary" style="width: auto;" onclick="openCategoryModal()">+ Thêm danh mục mới</button>
+                    </div>
+
+                    <div class="stats-grid-bottom">
+                        <div class="stat-card-full">
+                            <div class="stat-icon-large gradient-1">▣</div>
+                            <div class="stat-content">
+                                <div class="stat-title-full">Điện thoại</div>
+                                <div class="stat-value-full">50</div>
+                                <div class="stat-change positive">sản phẩm</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-full">
+                            <div class="stat-icon-large gradient-2">◘</div>
+                            <div class="stat-content">
+                                <div class="stat-title-full">Laptop</div>
+                                <div class="stat-value-full">23</div>
+                                <div class="stat-change positive">sản phẩm</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-full">
+                            <div class="stat-icon-large gradient-3">▦</div>
+                            <div class="stat-content">
+                                <div class="stat-title-full">Máy tính bảng</div>
+                                <div class="stat-value-full">10</div>
+                                <div class="stat-change positive">sản phẩm</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card-full">
+                            <div class="stat-icon-large gradient-4">◎</div>
+                            <div class="stat-content">
+                                <div class="stat-title-full">Phụ kiện</div>
+                                <div class="stat-value-full">20</div>
+                                <div class="stat-change positive">sản phẩm</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-card" style="margin-top: 30px;">
+                        <div class="card-header">
+                            <h3 class="card-title">Danh sách danh mục</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên danh mục</th>
+                                    <th>Số sản phẩm</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>#DM001</strong></td>
+                                    <td>Điện thoại</td>
+                                    <td>50</td>
+                                    <td><span class="status-badge success">Hoạt động</span></td>
+                                    <td>01/01/2025</td>
+                                    <td>
+                                        <button class="btn-action btn-edit" onclick="editCategory(1)">Sửa</button>
+                                        <button class="btn-action btn-delete" onclick="deleteCategory(1)">Xóa</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#DM002</strong></td>
+                                    <td>Laptop</td>
+                                    <td>23</td>
+                                    <td><span class="status-badge success">Hoạt động</span></td>
+                                    <td>01/01/2025</td>
+                                    <td>
+                                        <button class="btn-action btn-edit" onclick="editCategory(2)">Sửa</button>
+                                        <button class="btn-action btn-delete" onclick="deleteCategory(2)">Xóa</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#DM003</strong></td>
+                                    <td>Máy tính bảng</td>
+                                    <td>10</td>
+                                    <td><span class="status-badge success">Hoạt động</span></td>
+                                    <td>01/01/2025</td>
+                                    <td>
+                                        <button class="btn-action btn-edit" onclick="editCategory(3)">Sửa</button>
+                                        <button class="btn-action btn-delete" onclick="deleteCategory(3)">Xóa</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#DM004</strong></td>
+                                    <td>Phụ kiện</td>
+                                    <td>20</td>
+                                    <td><span class="status-badge success">Hoạt động</span></td>
+                                    <td>01/01/2025</td>
+                                    <td>
+                                        <button class="btn-action btn-edit" onclick="editCategory(4)">Sửa</button>
+                                        <button class="btn-action btn-delete" onclick="deleteCategory(4)">Xóa</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div class="section-content" id="settings">
+                    <div class="page-header">
+                        <div class="breadcrumb">
+                            <span class="breadcrumb-item" onclick="showSection('dashboard')">»</span>
+                            <span class="breadcrumb-item">/</span>
+                            <span class="breadcrumb-item active">Cài đặt</span>
+                        </div>
+                        <h1 class="page-title">Cài đặt hệ thống</h1>
+                        <p class="page-subtitle">Quản lý cấu hình và thông tin cửa hàng</p>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Thông tin cửa hàng</h3>
+                        </div>
+                        <form onsubmit="saveSettings(event)" style="padding: 10px 0;">
+                            <div class="form-group">
+                                <label class="form-label">Tên cửa hàng</label>
+                                <input type="text" class="form-input" value="ElectroShop" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email liên hệ</label>
+                                <input type="email" class="form-input" value="support@electroshop.vn" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Số điện thoại</label>
+                                <input type="tel" class="form-input" value="1900.xxxx" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Địa chỉ</label>
+                                <input type="text" class="form-input" value="123 Nguyễn Huệ, Q.1, TP.HCM" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Mô tả</label>
+                                <textarea class="form-input" rows="4" style="resize: vertical;">ElectroShop - Cửa hàng điện tử uy tín hàng đầu Việt Nam</textarea>
+                            </div>
+                            <button type="submit" class="btn-primary">Lưu thay đổi</button>
+                        </form>
+                    </div>
+
+                    <div class="table-card" style="margin-top: 25px;">
+                        <div class="card-header">
+                            <h3 class="card-title">Cài đặt thanh toán</h3>
+                        </div>
+                        <form onsubmit="savePaymentSettings(event)" style="padding: 10px 0;">
+                            <div class="form-group">
+                                <label class="form-label">Phương thức thanh toán</label>
+                                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" checked style="width: 18px; height: 18px;">
+                                        <span>Thanh toán khi nhận hàng (COD)</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" checked style="width: 18px; height: 18px;">
+                                        <span>Chuyển khoản ngân hàng</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" style="width: 18px; height: 18px;">
+                                        <span>Ví điện tử (MoMo, ZaloPay)</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" style="width: 18px; height: 18px;">
+                                        <span>Thẻ tín dụng/ghi nợ</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Số tài khoản ngân hàng</label>
+                                <input type="text" class="form-input" value="1234567890" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ngân hàng</label>
+                                <select class="form-select" required>
+                                    <option>Vietcombank</option>
+                                    <option>Techcombank</option>
+                                    <option>BIDV</option>
+                                    <option>VietinBank</option>
+                                    <option>ACB</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary">Lưu cài đặt thanh toán</button>
+                        </form>
+                    </div>
+
+                    <div class="table-card" style="margin-top: 25px;">
+                        <div class="card-header">
+                            <h3 class="card-title">Cài đặt vận chuyển</h3>
+                        </div>
+                        <form onsubmit="saveShippingSettings(event)" style="padding: 10px 0;">
+                            <div class="form-group">
+                                <label class="form-label">Đơn vị vận chuyển</label>
+                                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" checked style="width: 18px; height: 18px;">
+                                        <span>Giao hàng nhanh</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" checked style="width: 18px; height: 18px;">
+                                        <span>Giao hàng tiết kiệm</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" style="width: 18px; height: 18px;">
+                                        <span>VNPost</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                        <input type="checkbox" style="width: 18px; height: 18px;">
+                                        <span>J&T Express</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phí vận chuyển mặc định</label>
+                                <input type="number" class="form-input" value="30000" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Miễn phí vận chuyển cho đơn từ</label>
+                                <input type="number" class="form-input" value="500000" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Lưu cài đặt vận chuyển</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Thêm sản phẩm mới</h3>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form onsubmit="saveProduct(event)">
+                <div class="form-group">
+                    <label class="form-label">Tên sản phẩm</label>
+                    <input type="text" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Danh mục</label>
+                    <select class="form-select" required>
+                        <option value="">Chọn danh mục</option>
+                        <option>Điện thoại</option>
+                        <option>Laptop</option>
+                        <option>Máy tính bảng</option>
+                        <option>Phụ kiện</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Giá</label>
+                    <input type="number" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tồn kho</label>
+                    <input type="number" class="form-input" required>
+                </div>
+                <button type="submit" class="btn-primary">Lưu sản phẩm</button>
+            </form>
+        </div>
+    </div>
+
+    
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.menu-item')?.classList.add('active');
+            
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        }
+
+        
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        
+        function toggleUserMenu() {
+            showToast('Tính năng đang phát triển!', 'success');
+        }
+
+       
+        function showNotifications() {
+            showToast('Bạn có 5 thông báo mới!', 'success');
+            const badge = document.getElementById('notifBadge');
+            badge.textContent = parseInt(badge.textContent) + 1;
+        }
+
+        
+        function showMessages() {
+            showToast('Bạn có 3 tin nhắn mới!', 'success');
+        }
+
+       
+        function changeChart(type) {
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showToast(`Đã chuyển sang xem theo ${type}`, 'success');
+            }, 500);
+        }
+
+        
+        function animateValue(id, start, end, duration) {
+            const element = document.getElementById(id);
+            const isPercent = element.textContent.includes('%');
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                element.textContent = isPercent ? 
+                    current.toFixed(1) + '%' : 
+                    current.toLocaleString('vi-VN');
+            }, 16);
+        }
+
+       
+        function openModal(type) {
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('active');
+        }
+
+      
+        function saveProduct(event) {
+            event.preventDefault();
+            showLoading();
+            
+            setTimeout(() => {
+                hideLoading();
+                closeModal();
+                showToast('Thêm sản phẩm thành công!', 'success');
+                event.target.reset();
+            }, 1000);
+        }
+
+       
+        function viewOrder(id) {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showToast(`Đang xem chi tiết đơn hàng #DH00${id}`, 'success');
+            }, 500);
+        }
+
+        
+        function processOrder(id) {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showToast('Đơn hàng đã được xử lý!', 'success');
+                const badge = document.getElementById('orderBadge');
+                badge.textContent = parseInt(badge.textContent) - 1;
+            }, 1000);
+        }
+
+    
+        function editProduct(id) {
+            showToast(`Đang chỉnh sửa sản phẩm #SP00${id}`, 'success');
+            openModal('editProduct');
+        }
+
+   
+        function deleteProduct(id) {
+            if (confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
+                showLoading();
+                setTimeout(() => {
+                    hideLoading();
+                    showToast('Đã xóa sản phẩm thành công!', 'success');
+                    event.target.closest('tr').remove();
+                }, 500);
+            }
+        }
+
+     
+        function openCategoryModal() {
+            showToast('Đang mở form thêm danh mục...', 'success');
+        }
+
+        function editCategory(id) {
+            showToast(`Đang chỉnh sửa danh mục #DM00${id}`, 'success');
+        }
+
+        function deleteCategory(id) {
+            if (confirm('Bạn có chắc muốn xóa danh mục này?')) {
+                showLoading();
+                setTimeout(() => {
+                    hideLoading();
+                    showToast('Đã xóa danh mục thành công!', 'success');
+                    event.target.closest('tr').remove();
+                }, 500);
+            }
+        }
+
+     
+        function saveSettings(event) {
+            event.preventDefault();
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showToast('Đã lưu thông tin cửa hàng!', 'success');
+            }, 1000);
+        }
+
+        function savePaymentSettings(event) {
+            event.preventDefault();
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showToast('Đã lưu cài đặt thanh toán!', 'success');
+            }, 1000);
+        }
+
+        function saveShippingSettings(event) {
+            event.preventDefault();
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showToast('Đã lưu cài đặt vận chuyển!', 'success');
+            }, 1000);
+        }
+
+      
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+      
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+    
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            if (e.target.value.length > 2) {
+                showToast('Đang tìm kiếm...', 'success');
+            }
+        });
+
+       
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+       x
+        setInterval(() => {
+            const badge = document.getElementById('notifBadge');
+            const currentValue = parseInt(badge.textContent);
+            if (Math.random() > 0.7) {
+                badge.textContent = currentValue + 1;
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

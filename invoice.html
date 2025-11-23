@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hóa đơn #DH123456 - ElectroShop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .success-header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .success-title {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .success-subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: -40px auto 50px;
+            padding: 0 20px;
+        }
+
+        .invoice {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.15);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 3px solid #ff6b00;
+        }
+
+        .company-info {
+            flex: 1;
+        }
+
+        .company-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .company-details {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .invoice-meta {
+            text-align: right;
+        }
+
+        .invoice-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+        }
+
+        .invoice-number {
+            font-size: 18px;
+            color: #ff6b00;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .invoice-date {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .invoice-status {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .invoice-status.confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .invoice-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .info-section {
+            background: #f8f8f8;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .info-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .info-content strong {
+            color: #333;
+        }
+
+        .invoice-items {
+            margin-bottom: 30px;
+        }
+
+        .items-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .items-table thead {
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            color: white;
+        }
+
+        .items-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .items-table th:last-child,
+        .items-table td:last-child {
+            text-align: right;
+        }
+
+        .items-table tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .items-table tbody tr:last-child {
+            border-bottom: 2px solid #ddd;
+        }
+
+        .items-table td {
+            padding: 18px 15px;
+            font-size: 14px;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-specs {
+            font-size: 13px;
+            color: #999;
+        }
+
+        .invoice-summary {
+            margin-left: auto;
+            width: 400px;
+            background: #f8f8f8;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .summary-row.total {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #ddd;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .summary-row.total .amount {
+            color: #ff6b00;
+            font-size: 28px;
+        }
+
+        .invoice-footer {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .payment-info {
+            background: #fff5e6;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid #ff6b00;
+        }
+
+        .payment-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .payment-details {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .invoice-notes {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .invoice-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #ff6b00;
+            border: 2px solid #ff6b00;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .success-header,
+            .invoice-actions {
+                display: none;
+            }
+
+            .container {
+                margin: 0;
+                padding: 0;
+            }
+
+            .invoice {
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .invoice {
+                padding: 25px 20px;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+                gap: 25px;
+            }
+
+            .invoice-meta {
+                text-align: left;
+            }
+
+            .invoice-body {
+                grid-template-columns: 1fr;
+            }
+
+            .invoice-summary {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .items-table {
+                font-size: 13px;
+            }
+
+            .items-table th,
+            .items-table td {
+                padding: 10px 8px;
+            }
+
+            .invoice-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="success-header">
+        <div class="success-icon">✅</div>
+        <h1 class="success-title">Đặt hàng thành công!</h1>
+        <p class="success-subtitle">Cảm ơn bạn đã tin tưởng và mua sắm tại ElectroShop</p>
+    </div>
+
+    <div class="container">
+        <div class="invoice">
+            <div class="invoice-header">
+                <div class="company-info">
+                    <div class="company-logo">
+                        <div class="logo-icon">⚡</div>
+                        <div class="logo-text">ElectroShop</div>
+                    </div>
+                    <div class="company-details">
+                        <strong> ELECTROSHOP</strong><br>
+                        Địa chỉ: 123 Nguyễn Huệ, Q.1, TP.HCM<br>
+                        Điện thoại: 1900.xxxx<br>
+                        Email: support@electroshop.vn<br>
+                        Website: www.electroshop.vn
+                    </div>
+                </div>
+                <div class="invoice-meta">
+                    <div class="invoice-title">HÓA ĐƠN</div>
+                    <div class="invoice-number">Số: #DH123456</div>
+                    <div class="invoice-date">Ngày: 28/10/2024</div>
+                    <div class="invoice-status">⏳ Chờ xác nhận</div>
+                </div>
+            </div>
+
+            <div class="invoice-body">
+                <div class="info-section">
+                    <div class="info-title">Thông tin khách hàng</div>
+                    <div class="info-content">
+                        <strong>Họ tên:</strong> Nguyễn Văn A<br>
+                        <strong>Điện thoại:</strong> 0901234567<br>
+                        <strong>Email:</strong> nguyenvana@gmail.com<br>
+                        <strong>Địa chỉ:</strong> 456 Lê Lợi, Phường Bến Thành, Quận 1, TP. Hồ Chí Minh
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <div class="info-title">Thông tin giao hàng</div>
+                    <div class="info-content">
+                        <strong>Người nhận:</strong> Nguyễn Văn A<br>
+                        <strong>SĐT nhận hàng:</strong> 0901234567<br>
+                        <strong>Địa chỉ:</strong> 456 Lê Lợi, Phường Bến Thành, Quận 1, TP. Hồ Chí Minh<br>
+                        <strong>Ghi chú:</strong> Giao giờ hành chính
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-items">
+                <h3 class="items-title">Chi tiết đơn hàng</h3>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th style="text-align: center;">Số lượng</th>
+                            <th style="text-align: right;">Đơn giá</th>
+                            <th style="text-align: right;">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="item-name">iPhone 15 Pro Max 256GB</div>
+                                <div class="item-specs">Titan Tự Nhiên - 256GB</div>
+                            </td>
+                            <td style="text-align: center;">1</td>
+                            <td style="text-align: right;">28.990.000₫</td>
+                            <td style="text-align: right;"><strong>28.990.000₫</strong></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="item-name">MacBook Pro 14" M3 Pro</div>
+                                <div class="item-specs">Space Gray - 512GB SSD</div>
+                            </td>
+                            <td style="text-align: center;">1</td>
+                            <td style="text-align: right;">52.990.000₫</td>
+                            <td style="text-align: right;"><strong>52.990.000₫</strong></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="item-name">AirPods Pro 2nd Gen USB-C</div>
+                                <div class="item-specs">Trắng - USB-C</div>
+                            </td>
+                            <td style="text-align: center;">2</td>
+                            <td style="text-align: right;">5.990.000₫</td>
+                            <td style="text-align: right;"><strong>11.980.000₫</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="invoice-summary">
+                <div class="summary-row">
+                    <span>Tạm tính:</span>
+                    <span>93.960.000₫</span>
+                </div>
+                <div class="summary-row">
+                    <span>Phí vận chuyển:</span>
+                    <span style="color: #4CAF50;">Miễn phí</span>
+                </div>
+                <div class="summary-row">
+                    <span>Giảm giá:</span>
+                    <span style="color: #ff0000;">-0₫</span>
+                </div>
+                <div class="summary-row">
+                    <span>VAT (10%):</span>
+                    <span>9.396.000₫</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Tổng cộng:</span>
+                    <span class="amount">103.356.000₫</span>
+                </div>
+            </div>
+
+            <div class="invoice-footer">
+                <div class="payment-info">
+                    <div class="payment-title">Phương thức thanh toán</div>
+                    <div class="payment-details">
+                        <strong>Thanh toán khi nhận hàng (COD)</strong><br>
+                        Quý khách vui lòng thanh toán bằng tiền mặt khi nhận hàng.
+                    </div>
+                </div>
+
+                <div class="invoice-notes">
+                    <strong>Lưu ý:</strong><br>
+                    - Đơn hàng sẽ được xử lý và giao trong vòng 2-3 ngày làm việc.<br>
+                    - Quý khách vui lòng kiểm tra kỹ sản phẩm trước khi thanh toán.<br>
+                    - Mọi thắc mắc xin liên hệ: 1900.xxxx hoặc support@electroshop.vn<br>
+                    - Sản phẩm được bảo hành chính hãng 12 tháng.
+                </div>
+
+                <div class="invoice-actions">
+                    <button class="btn btn-primary" onclick="window.print()">
+                    In hóa đơn

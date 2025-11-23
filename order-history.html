@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đơn hàng của tôi - ElectroShop</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; background: #f5f5f5; margin: 0; }
+    .top-bar { background: #000; color: white; padding: 8px 0; font-size: 13px; }
+    .top-bar .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; }
+    .top-bar a { color: #fff; text-decoration: none; margin: 0 10px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header { background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); color: white; padding: 20px 0; }
+    .header-main { display: flex; justify-content: space-between; align-items: center; }
+    .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-icon { width: 50px; height: 50px; background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; }
+    .logo-text { font-size: 28px; font-weight: bold; background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .breadcrumb { background: white; padding: 15px 0; margin-bottom: 30px; font-size: 14px; }
+    .breadcrumb a { color: #666; text-decoration: none; margin: 0 5px; }
+    .breadcrumb span { color: #000; font-weight: 600; }
+    .page-title { font-size: 32px; font-weight: bold; margin-bottom: 25px; }
+    .filter-tabs { display: flex; gap: 10px; background: white; padding: 20px; border-radius: 15px; margin-bottom: 25px; flex-wrap: wrap; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+    .tab-btn { padding: 12px 25px; border: 2px solid #ddd; background: white; border-radius: 25px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+    .tab-btn:hover { border-color: #ff6b00; color: #ff6b00; }
+    .tab-btn.active { background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%); color: white; border-color: #ff6b00; }
+    .order-card { background: white; border-radius: 15px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+    .order-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 2px solid #f5f5f5; margin-bottom: 20px; flex-wrap: wrap; }
+    .order-id { font-size: 18px; font-weight: bold; color: #1a1a1a; }
+    .order-date { font-size: 14px; color: #666; margin-top: 5px; }
+    .order-status { padding: 8px 20px; border-radius: 20px; font-weight: 600; font-size: 14px; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-confirmed { background: #d1ecf1; color: #0c5460; }
+    .status-shipping { background: #cce5ff; color: #004085; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .order-items { margin-bottom: 20px; }
+    .order-item { display: flex; gap: 20px; padding: 15px 0; border-bottom: 1px solid #f5f5f5; }
+    .order-item:last-child { border-bottom: none; }
+    .item-image { width: 80px; height: 80px; background: #f8f8f8; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 35px; }
+    .item-image img {width: 100%; height: 100%;object-fit: cover; border-radius: 10px;}
+    .item-details { flex: 1; }
+    .item-name { font-weight: 600; margin-bottom: 5px; font-size: 15px; }
+    .item-specs { font-size: 13px; color: #666; margin-bottom: 5px; }
+    .item-qty { font-size: 13px; color: #999; }
+    .item-price { font-size: 18px; font-weight: bold; color: #ff6b00; text-align: right; }
+    .order-summary { background: #f8f8f8; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
+    .summary-row.total { margin-top: 10px; padding-top: 10px; border-top: 2px solid #ddd; font-size: 18px; font-weight: bold; }
+    .summary-row.total .amount { color: #ff6b00; font-size: 22px; }
+    .order-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    .btn { padding: 12px 25px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .btn-primary { background: linear-gradient(135deg, #ff6b00 0%, #ffa500 100%); color: white; }
+    .btn-secondary { background: white; color: #ff6b00; border: 2px solid #ff6b00; }
+    .btn-danger { background: #dc3545; color: white; }
+    .btn:hover { transform: translateY(-2px); }
+    .empty-state { text-align: center; padding: 80px 20px; background: white; border-radius: 15px; display: none; }
+    .empty-icon { font-size: 80px; margin-bottom: 20px; }
+    @media (max-width: 768px) {
+      .order-item { flex-direction: column; align-items: flex-start; }
+      .item-price { text-align: left; }
+      .order-actions { flex-direction: column; width: 100%; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="container">
+      <div>📞 Hotline: 1900.xxxx</div>
+      <div><a href="my-account.html">Tài khoản</a></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-main">
+      <div class="logo" onclick="window.location.href='index.html'">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">ElectroShop</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="breadcrumb">
+    <div class="container">
+      <a href="index.html">Trang chủ</a> / <a href="my-account.html">Tài khoản</a> / <span>Đơn hàng của tôi</span>
+    </div>
+  </div>
+
+  <main class="container" style="margin-bottom: 50px;">
+    <h1 class="page-title">📦 Đơn hàng của tôi</h1>
+
+    <div class="filter-tabs">
+      <button class="tab-btn active" onclick="filterOrders('all')">Tất cả (2)</button>
+      <button class="tab-btn" onclick="filterOrders('pending')">Chờ xác nhận (1)</button>
+      <button class="tab-btn" onclick="filterOrders('shipping')">Đang giao (1)</button>
+    </div>
+
+    <div id="ordersList">
+      <!-- Order 1 -->
+      <div class="order-card" data-status="pending">
+        <div class="order-header">
+          <div>
+            <div class="order-id">Đơn hàng #DH123456</div>
+            <div class="order-date">Ngày đặt: 28/10/2024 - 14:30</div>
+          </div>
+          <div class="order-status status-pending">⏳ Chờ xác nhận</div>
+        </div>
+        <div class="order-items">
+          <div class="order-item">
+           <div class="item-image">
+  <img src="img/iphone-15-pro-max-8Gb-256Gb-Goc1.jpg" alt="iPhone 15 Pro Max">
+</div>
+            <div class="item-details">
+              <div class="item-name">iPhone 15 Pro Max 256GB</div>
+              <div class="item-specs">Titan Tự nhiên - 256GB</div>
+              <div class="item-qty">Số lượng: 1</div>
+            </div>
+            <div class="item-price">28.990.000₫</div>
+          </div>
+        </div>
+        <div class="order-summary">
+          <div class="summary-row total">
+            <span>Tổng cộng:</span>
+            <span class="amount">28.990.000₫</span>
+          </div>
+        </div>
+        <div class="order-actions">
+          <button class="btn btn-danger" onclick="cancelOrder('DH123456')">Hủy đơn</button>
+          <button class="btn btn-secondary" onclick="contactSupport()">Liên hệ hỗ trợ</button>
+          <button class="btn btn-primary" onclick="viewInvoice('DH123456')">Xem chi tiết</button>
+        </div>
+      </div>
+
+  
+      <div class="order-card" data-status="shipping">
+        <div class="order-header">
+          <div>
+            <div class="order-id">Đơn hàng #DH123455</div>
+            <div class="order-date">Ngày đặt: 25/10/2024 - 10:15</div>
+          </div>
+          <div class="order-status status-shipping">🚚 Đang giao hàng</div>
+        </div>
+        <div class="order-items">
+          <div class="order-item">
+           <div class="item-image">
+        <img src="img/MacBook-Pro-M3-512GB.jpg" alt="MacBook Pro 14" M3 Pro 512GB">
+        </div>
+
+            <div class="item-details">
+              <div class="item-name">MacBook Pro 14" M3 Pro 512GB</div>
+              <div class="item-specs">Space Gray - 512GB SSD</div>
+              <div class="item-qty">Số lượng: 1</div>
+            </div>
+            <div class="item-price">52.990.000₫</div>
+          </div>
+        </div>
+        <div class="order-summary">
+          <div class="summary-row total">
+            <span>Tổng cộng:</span>
+            <span class="amount">52.990.000₫</span>
+          </div>
+        </div>
+        <div class="order-actions">
+          <button class="btn btn-secondary" onclick="contactSupport()">Liên hệ hỗ trợ</button>
+          <button class="btn btn-primary" onclick="viewInvoice('DH123455')">Xem chi tiết</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="emptyState" class="empty-state">
+        <div class="empty-icon">🛒</div>
+      <h2>Bạn chưa có đơn hàng nào</h2>
+    </div>
+  </main>
+
+  <script>
+    function filterOrders(status) {
+      const orders = document.querySelectorAll('.order-card');
+      const tabs = document.querySelectorAll('.tab-btn');
+      let visibleCount = 0;
+
+      tabs.forEach(tab => tab.classList.remove('active'));
+      event.target.classList.add('active');
+
+      orders.forEach(order => {
+        if (status === 'all' || order.dataset.status === status) {
+          order.style.display = 'block';
+          visibleCount++;
+        } else {
+          order.style.display = 'none';
+        }
+      });
+
+      document.getElementById('emptyState').style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function cancelOrder(orderId) {
+      if (confirm(`Bạn có chắc muốn hủy đơn hàng ${orderId}?`)) {
+        alert(`Đơn hàng ${orderId} đã được hủy.`);
+        const order = document.querySelector(`[data-status][data-status][data-status][data-status]`);
+      }
+    }
+
+    function viewInvoice(orderId) {
+      alert(`Xem chi tiết đơn hàng: ${orderId}`);
+    }
+
+    function contactSupport() {
+      alert("Liên hệ hỗ trợ qua hotline 1900.xxxx hoặc email: support@electroshop.vn");
+    }
+  </script>
+</body>
+</html>
